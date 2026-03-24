@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dactylos - Análise Papiloscópica</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header id="app-header">
+        <div class="header-left">
+            <h1>DACTYLOS</h1>
+            <span class="subtitle">Ferramenta de Análise Papiloscópica</span>
+        </div>
+        <div class="header-right">
+            <span id="filename-display" class="filename"></span>
+        </div>
+    </header>
+
+    <!-- Toolbar -->
+    <div id="toolbar">
+        <label class="btn btn-primary" id="btn-import">
+            Importar Imagem
+            <input type="file" id="file-input" accept=".png,.jpg,.jpeg,.tif,.tiff,.bmp,.webp" hidden>
+        </label>
+        <button class="btn" id="btn-undo" disabled title="Desfazer (Ctrl+Z)">&#8630; Desfazer</button>
+        <button class="btn" id="btn-redo" disabled title="Refazer (Ctrl+Y)">&#8631; Refazer</button>
+        <div class="toolbar-separator"></div>
+        <button class="btn" id="btn-zoom-in" disabled title="Zoom +">&#128269;+</button>
+        <button class="btn" id="btn-zoom-out" disabled title="Zoom -">&#128269;-</button>
+        <button class="btn" id="btn-zoom-fit" disabled title="Ajustar à tela">Ajustar</button>
+        <span id="zoom-level" class="zoom-info">100%</span>
+        <div class="toolbar-separator"></div>
+        <button class="btn" id="btn-export-img" disabled>Exportar Imagem</button>
+        <button class="btn btn-accent" id="btn-report" disabled>Gerar Relatório</button>
+    </div>
+
+    <!-- Main Layout -->
+    <div id="main-layout">
+        <!-- Tools Panel -->
+        <aside id="tools-panel">
+            <div class="panel-section" id="section-adjustments">
+                <h3 class="section-title" data-toggle="adjustments">Ajustes</h3>
+                <div class="section-content" id="content-adjustments">
+                    <div class="tool-group">
+                        <label>Brilho: <span id="brightness-val">0</span></label>
+                        <input type="range" id="slider-brightness" min="-100" max="100" value="0">
+                    </div>
+                    <div class="tool-group">
+                        <label>Contraste: <span id="contrast-val">0</span></label>
+                        <input type="range" id="slider-contrast" min="-100" max="100" value="0">
+                    </div>
+                    <button class="btn btn-small btn-apply" id="btn-apply-bc">Aplicar</button>
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <h3 class="section-title" data-toggle="equalization">Equalização</h3>
+                <div class="section-content" id="content-equalization">
+                    <button class="btn btn-small" id="btn-hist-eq">Equalização de Histograma</button>
+                    <div class="tool-group">
+                        <label>CLAHE - Limite: <span id="clahe-clip-val">2.0</span></label>
+                        <input type="range" id="slider-clahe-clip" min="1" max="10" value="2" step="0.5">
+                    </div>
+                    <div class="tool-group">
+                        <label>CLAHE - Grade: <span id="clahe-tile-val">8</span></label>
+                        <input type="range" id="slider-clahe-tile" min="2" max="16" value="8" step="1">
+                    </div>
+                    <button class="btn btn-small btn-apply" id="btn-clahe">Aplicar CLAHE</button>
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <h3 class="section-title" data-toggle="conversions">Conversões</h3>
+                <div class="section-content" id="content-conversions">
+                    <button class="btn btn-small" id="btn-grayscale">Escala de Cinza</button>
+                    <button class="btn btn-small" id="btn-invert">Inversão (Negativo)</button>
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <h3 class="section-title" data-toggle="filters">Filtros</h3>
+                <div class="section-content" id="content-filters">
+                    <div class="tool-group">
+                        <label>Nitidez: <span id="sharpen-val">1.0</span></label>
+                        <input type="range" id="slider-sharpen" min="0.1" max="5" value="1" step="0.1">
+                    </div>
+                    <button class="btn btn-small btn-apply" id="btn-sharpen">Aplicar Nitidez</button>
+                    <div class="tool-group">
+                        <label>Desfoque Gaussiano: <span id="blur-val">5</span></label>
+                        <input type="range" id="slider-blur" min="3" max="31" value="5" step="2">
+                    </div>
+                    <button class="btn btn-small" id="btn-blur">Aplicar Desfoque</button>
+                    <button class="btn btn-small" id="btn-median-blur">Desfoque Mediano</button>
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <h3 class="section-title" data-toggle="binarization">Binarização</h3>
+                <div class="section-content" id="content-binarization">
+                    <button class="btn btn-small" id="btn-otsu">Otsu</button>
+                    <div class="tool-group">
+                        <label>Adaptativa - Bloco: <span id="adaptive-block-val">11</span></label>
+                        <input type="range" id="slider-adaptive-block" min="3" max="51" value="11" step="2">
+                    </div>
+                    <div class="tool-group">
+                        <label>Adaptativa - C: <span id="adaptive-c-val">2</span></label>
+                        <input type="range" id="slider-adaptive-c" min="-10" max="20" value="2" step="1">
+                    </div>
+                    <button class="btn btn-small btn-apply" id="btn-adaptive">Aplicar Adaptativa</button>
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <h3 class="section-title" data-toggle="ridge">Realce de Cristas</h3>
+                <div class="section-content" id="content-ridge">
+                    <div class="tool-group">
+                        <label>Sigma: <span id="gabor-sigma-val">4.0</span></label>
+                        <input type="range" id="slider-gabor-sigma" min="1" max="10" value="4" step="0.5">
+                    </div>
+                    <div class="tool-group">
+                        <label>Lambda: <span id="gabor-lambda-val">10.0</span></label>
+                        <input type="range" id="slider-gabor-lambda" min="2" max="30" value="10" step="1">
+                    </div>
+                    <button class="btn btn-small btn-apply" id="btn-ridge">Aplicar Gabor</button>
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <h3 class="section-title" data-toggle="morphology">Morfologia</h3>
+                <div class="section-content" id="content-morphology">
+                    <div class="tool-group">
+                        <label>Kernel: <span id="morph-kernel-val">3</span></label>
+                        <input type="range" id="slider-morph-kernel" min="3" max="15" value="3" step="2">
+                    </div>
+                    <button class="btn btn-small" id="btn-morph-close">Fechamento</button>
+                    <button class="btn btn-small" id="btn-morph-open">Abertura</button>
+                    <button class="btn btn-small" id="btn-skeleton">Esqueletonização</button>
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <h3 class="section-title" data-toggle="annotations">Anotações</h3>
+                <div class="section-content" id="content-annotations">
+                    <div class="annotation-modes">
+                        <button class="btn btn-small annotation-btn" id="btn-ann-ending" data-type="ending">
+                            <span class="dot dot-red"></span> Terminação
+                        </button>
+                        <button class="btn btn-small annotation-btn" id="btn-ann-bifurcation" data-type="bifurcation">
+                            <span class="dot dot-green"></span> Bifurcação
+                        </button>
+                        <button class="btn btn-small annotation-btn" id="btn-ann-other" data-type="other">
+                            <span class="dot dot-blue"></span> Outro
+                        </button>
+                    </div>
+                    <button class="btn btn-small" id="btn-ann-clear">Limpar Todas</button>
+                    <p class="tool-hint">Clique na imagem para marcar. Botão direito para remover.</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Canvas Area -->
+        <main id="canvas-area">
+            <div id="canvas-container">
+                <canvas id="image-canvas"></canvas>
+                <canvas id="annotation-canvas"></canvas>
+                <div id="drop-zone" class="drop-zone">
+                    <p>Arraste uma imagem aqui<br>ou clique em "Importar Imagem"</p>
+                </div>
+            </div>
+        </main>
+
+        <!-- Right Panel -->
+        <aside id="right-panel">
+            <!-- History -->
+            <div class="panel-section right-section">
+                <h3 class="section-title">Histórico</h3>
+                <div id="history-list" class="history-list">
+                    <p class="empty-msg">Nenhuma operação realizada</p>
+                </div>
+            </div>
+
+            <!-- Metadata -->
+            <div class="panel-section right-section">
+                <h3 class="section-title" data-toggle="metadata">Dados do Caso</h3>
+                <div class="section-content" id="content-metadata">
+                    <div class="meta-field">
+                        <label>Nº do Caso:</label>
+                        <input type="text" id="meta-case" placeholder="Ex: 2024/001234">
+                    </div>
+                    <div class="meta-field">
+                        <label>Perito:</label>
+                        <input type="text" id="meta-analyst" placeholder="Nome do perito">
+                    </div>
+                    <div class="meta-field">
+                        <label>Instituição:</label>
+                        <input type="text" id="meta-institution" placeholder="Ex: IGP/RS">
+                    </div>
+                    <div class="meta-field">
+                        <label>Observações:</label>
+                        <textarea id="meta-notes" rows="3" placeholder="Observações adicionais"></textarea>
+                    </div>
+                    <button class="btn btn-small" id="btn-save-meta">Salvar Dados</button>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="hidden">
+        <div class="spinner"></div>
+        <p>Processando...</p>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="/static/js/canvas_viewer.js"></script>
+    <script src="/static/js/annotation_tool.js"></script>
+    <script src="/static/js/history_panel.js"></script>
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
